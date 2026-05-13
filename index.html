@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Srijita Mitra | Software Engineer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Reset & Global Styles */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050a15;
+            color: #a8b2d1;
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+        
+        /* Three.js Canvas Container */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+        }
+
+        /* Navigation Bar */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: flex-end;
+            background: rgba(5, 10, 21, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        nav a {
+            color: #e6f1ff;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        nav a:hover { color: #64ffda; }
+        nav a span { color: #64ffda; margin-right: 5px; }
+
+        /* Layout & Typography */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        h1, h2, h3, h4 { color: #ccd6f6; font-weight: 700; }
+        .highlight { color: #64ffda; }
+        .gradient-text {
+            background: linear-gradient(90deg, #64ffda, #4facfe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Glassmorphism Cards */
+        .card {
+            background: rgba(13, 25, 48, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 3rem;
+            margin-bottom: 3rem;
+            border: 1px solid rgba(100, 255, 218, 0.08);
+            box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.5);
+            transition: transform 0.4s ease, border-color 0.4s ease;
+        }
+        .card:hover { 
+            transform: translateY(-5px); 
+            border-color: rgba(100, 255, 218, 0.3);
+        }
+
+        /* Scroll Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hero Section */
+        header {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-top: 80px;
+        }
+        .hero-intro { font-family: monospace; font-size: 1.1rem; color: #64ffda; margin-bottom: 1rem; }
+        header h1 { font-size: clamp(3rem, 6vw, 5rem); font-weight: 900; line-height: 1.1; margin-bottom: 10px; }
+        header h2 { font-size: clamp(2rem, 4vw, 3.5rem); color: #8892b0; font-weight: 700; margin-bottom: 20px; }
+        header p { max-width: 600px; font-size: 1.1rem; margin-bottom: 30px; }
+        .btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            color: #64ffda;
+            background: transparent;
+            border: 1px solid #64ffda;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .btn:hover { background: rgba(100, 255, 218, 0.1); }
+
+        /* About Section & Image */
+        .section-heading {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            font-size: 2rem;
+        }
+        .section-heading::after {
+            content: "";
+            display: block;
+            height: 1px;
+            width: 300px;
+            background: rgba(100, 255, 218, 0.2);
+            margin-left: 20px;
+        }
+        .about-grid {
+            display: grid;
+            grid-template-columns: 3fr 2fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        .about-text p { margin-bottom: 1.5rem; }
+        .about-img-wrapper {
+            position: relative;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+        .about-img-wrapper::after {
+            content: "";
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 100%;
+            height: 100%;
+            border: 2px solid #64ffda;
+            border-radius: 12px;
+            z-index: -1;
+            transition: all 0.3s ease;
+        }
+        .about-img-wrapper:hover::after {
+            top: 10px;
+            left: 10px;
+        }
+        .profile-img {
+            width: 100%;
+            border-radius: 12px;
+            filter: grayscale(100%) contrast(1.1);
+            transition: all 0.4s ease;
+        }
+        .profile-img:hover { filter: grayscale(0%); }
+
+        /* Skills Pills */
+        .skills-category { margin-bottom: 2rem; }
+        .skills-category h3 { font-size: 1.1rem; color: #ccd6f6; margin-bottom: 1rem; }
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .skill-pill {
+            background: rgba(100, 255, 218, 0.1);
+            color: #64ffda;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid rgba(100, 255, 218, 0.2);
+            transition: all 0.3s;
+        }
+        .skill-pill:hover {
+            background: rgba(100, 255, 218, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Projects Section */
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .project-title { font-size: 1.5rem; color: #e6f1ff; }
+        .project-tech { font-family: monospace; color: #64ffda; font-size: 0.9rem; margin-bottom: 1rem;}
+        ul.custom-list { list-style: none; }
+        ul.custom-list li {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 12px;
+        }
+        ul.custom-list li::before {
+            content: "▹";
+            position: absolute;
+            left: 0;
+            color: #64ffda;
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        /* Education */
+        .edu-item {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .edu-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0;}
+        .edu-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem;}
+
+        /* Contact & Footer */
+        .contact-section { text-align: center; padding: 4rem 0; }
+        .contact-section h2 { font-size: 2.5rem; margin-bottom: 1.5rem; }
+        .contact-section p { max-width: 500px; margin: 0 auto 2.5rem auto; }
+        footer { text-align: center; padding: 2rem 0; border-top: 1px solid rgba(255,255,255,0.05); }
+        .hobbies { font-size: 0.85rem; margin-top: 10px; color: #8892b0; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+            .section-heading::after { width: 100px; }
+            nav { justify-content: center; padding: 1rem; }
+            nav a { margin: 0 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <nav>
+        <a href="#about"><span>01.</span> About</a>
+        <a href="#skills"><span>02.</span> Skills</a>
+        <a href="#projects"><span>03.</span> Work</a>
+        <a href="#contact"><span>04.</span> Contact</a>
+    </nav>
+
+    <div class="container">
+        <header>
+            <div class="fade-in">
+                <p class="hero-intro">Hi, my name is</p>
+                <h1 class="gradient-text">SRIJITA MITRA.</h1>
+                <h2>I build modern software.</h2>
+                <p>I am a technically proficient Computer Science Engineering student specializing in full-stack web application design and problem-solving through scalable code.</p>
+                <a href="#projects" class="btn">Check out my work!</a>
+            </div>
+        </header>
+
+        <section id="about" class="fade-in" style="margin-top: 5rem;">
+            <h2 class="section-heading"><span class="highlight" style="margin-right: 10px; font-family: monospace; font-size: 1.5rem;">01.</span> About Me</h2>
+            <div class="card about-grid">
+                <div class="about-text">
+                    <p>Hello! My name is Srijita and I enjoy creating things that live on the internet. My interest in software development started back when I began exploring programming languages, which taught me a lot about problem-solving and logic.</p>
+                    <p>Today, I am a detail-oriented student pursuing my Diploma in Computer Science Engineering. My main focus is on building accessible, inclusive, and scalable full-stack web applications using the MERN stack.</p>
+                    <p>I have a solid foundation in languages like Java, C, and Python, allowing me to tackle a wide variety of technical challenges efficiently.</p>
+                </div>
+                <div class="about-img-wrapper">
+                    <img src="photo.jpeg" alt="Srijita Mitra" class="profile-img">
+                </div>
+            </div>
+        </section>
+
+        <section id="skills" class="fade-in">
+            <h2 class="section-heading"><span class="highlight" style="margin-right: 10px; font-family: monospace; font-size: 1.5rem;">02.</span> Technical Skills</h2>
+            <div class="card">
+                <div class="skills-category">
+                    <h3>Programming Languages</h3>
+                    <div class="skills-list">
+                        <span class="skill-pill">Java</span>
+                        <span class="skill-pill">Python</span>
+                        <span class="skill-pill">C</span>
+                        <span class="skill-pill">JavaScript</span>
+                        <span class="skill-pill">Shell</span>
+                        <span class="skill-pill">MATLAB</span>
+                    </div>
+                </div>
+                <div class="skills-category">
+                    <h3>Web Development</h3>
+                    <div class="skills-list">
+                        <span class="skill-pill">MongoDB</span>
+                        <span class="skill-pill">Express.js</span>
+                        <span class="skill-pill">React</span>
+                        <span class="skill-pill">Node.js</span>
+                        <span class="skill-pill">HTML5</span>
+                        <span class="skill-pill">CSS3</span>
+                    </div>
+                </div>
+                <div class="skills-category">
+                    <h3>Tools & Core Concepts</h3>
+                    <div class="skills-list">
+                        <span class="skill-pill">Git</span>
+                        <span class="skill-pill">VS Code</span>
+                        <span class="skill-pill">Data Structures</span>
+                        <span class="skill-pill">Algorithms</span>
+                        <span class="skill-pill">DBMS</span>
+                        <span class="skill-pill">Operating Systems</span>
+                        <span class="skill-pill">Star-UML</span>
+                        <span class="skill-pill">Dia</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="projects" class="fade-in">
+            <h2 class="section-heading"><span class="highlight" style="margin-right: 10px; font-family: monospace; font-size: 1.5rem;">03.</span> Featured Work</h2>
+            <div class="card">
+                <div class="project-header">
+                    <h3 class="project-title">Car-Accessories Inventory & Sales Management</h3>
+                    <a href="https://github.com/SrijitaM-hell/car-accessories" target="_blank" class="btn" style="padding: 0.5rem 1rem;">View Code</a>
+                </div>
+                <p class="project-tech">MERN Stack • Full-Stack Development • Security Protocols</p>
+                <ul class="custom-list">
+                    <li>Designed a comprehensive management tool for shop owners to track inventory and sales of car accessories in real-time.</li>
+                    <li>Implemented a dedicated payment tracking module that links specific financial transactions to individual products.</li>
+                    <li>Developed features to monitor business cash flow, providing owners with clear visibility into liquidity and revenue.</li>
+                    <li>Utilized industry-standard protocols to ensure a secure space for sensitive business and transaction data.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="education" class="fade-in">
+            <h2 class="section-heading"><span class="highlight" style="margin-right: 10px; font-family: monospace; font-size: 1.5rem;">04.</span> Education</h2>
+            <div class="card">
+                <div class="edu-item">
+                    <div class="edu-header">
+                        <h3>Diploma in Computer Science Engineering</h3>
+                        <span class="highlight">Current (3rd Year, 6th Sem)</span>
+                    </div>
+                    <p style="color: #a8b2d1;">Techno Main Salt Lake, Kolkata | WBSCTVESD</p>
+                </div>
+                <div class="edu-item">
+                    <div class="edu-header">
+                        <h3>Secondary School Examination (10th)</h3>
+                        <span class="highlight">Score: 70.2%</span>
+                    </div>
+                    <p style="color: #a8b2d1;">Aditya Academy Secondary</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="fade-in contact-section">
+            <p class="highlight" style="font-family: monospace; margin-bottom: 10px;">05. What's Next?</p>
+            <h2 class="gradient-text">Get In Touch</h2>
+            <p>I am currently based in Kolkata, West Bengal, and looking for new opportunities. Whether you have a question, a project idea, or just want to say hi, I'll try my best to get back to you!</p>
+            <div style="margin-top: 2rem;">
+                <a href="mailto:xe25.srijitamitra@gmail.com" class="btn" style="margin-right: 1rem;">Say Hello</a>
+                <a href="tel:+917439540285" class="btn">+91 7439540285</a>
+            </div>
+        </section>
+
+        <footer>
+            <p style="font-family: monospace; color: #64ffda;">Built by Srijita Mitra</p>
+            <p class="hobbies">Interests: Bollywood Dancing & Singing | Team-based Strategy Gaming (Valorant, Roblox)</p>
+        </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // --- 1. Scroll Animations Setup ---
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.15
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(element => {
+            observer.observe(element);
+        });
+
+        // --- 2. Advanced Three.js Particle Background Setup ---
+        const scene = new THREE.Scene();
+        // Fog to make particles fade in the distance
+        scene.fog = new THREE.FogExp2(0x050a15, 0.002); 
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, 2000);
+        camera.position.z = 1000;
+
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // Create elegant floating particles
+        const geometry = new THREE.BufferGeometry();
+        const particles = 1500;
+        
+        const positions = new Float32Array(particles * 3);
+        const sizes = new Float32Array(particles);
+
+        for (let i = 0; i < particles; i++) {
+            // Spread particles widely
+            positions[i * 3] = (Math.random() - 0.5) * 2000;     // x
+            positions[i * 3 + 1] = (Math.random() - 0.5) * 2000; // y
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 2000; // z
+            
+            // Randomize particle sizes for depth effect
+            sizes[i] = Math.random() * 3;
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+        // Custom shader material for glowing circular points
+        const material = new THREE.PointsMaterial({
+            color: 0x64ffda,
+            size: 3,
+            transparent: true,
+            opacity: 0.4,
+            sizeAttenuation: true
+        });
+
+        const particleSystem = new THREE.Points(geometry, material);
+        scene.add(particleSystem);
+
+        // Interactive Mouse Movement
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX - windowHalfX) * 0.5;
+            mouseY = (event.clientY - windowHalfY) * 0.5;
+        });
+
+        // Animation Loop
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Smooth easing for mouse rotation
+            targetX = mouseX * 0.001;
+            targetY = mouseY * 0.001;
+            
+            particleSystem.rotation.y += 0.002; // Slow base rotation
+            particleSystem.rotation.x += 0.001;
+
+            // Interactive rotation based on mouse
+            particleSystem.rotation.x += 0.05 * (targetY - particleSystem.rotation.x);
+            particleSystem.rotation.y += 0.05 * (targetX - particleSystem.rotation.y);
+
+            renderer.render(scene, camera);
+        }
+        
+        animate();
+
+        // Responsive Resizing
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
